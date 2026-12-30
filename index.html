@@ -1,0 +1,1888 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07080a">
+  <title>LIFE OS</title>
+  <!-- Google Fonts: Cairo for Arabic UI & Space Grotesk for English wordmark/numbers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07080a;
+      --surface: rgba(15, 17, 21, 0.82);
+      --surface-solid: #0f1115;
+      --surface-elevated: #161920;
+      --surface-inset: #0b0d11;
+      --line: rgba(255, 255, 255, 0.06);
+      --line-strong: rgba(255, 255, 255, 0.11);
+      --gold-line: rgba(212, 175, 55, 0.22);
+      --gold-line-strong: rgba(212, 175, 55, 0.45);
+      --gold: #d4af37;
+      --gold2: #f0d78c;
+      --gold-dim: rgba(212, 175, 55, 0.12);
+      --text: #f5f4f0;
+      --muted: #8b919d;
+      --muted-dim: #5f6570;
+      --green: #4ade80;
+      --green-dim: rgba(74, 222, 128, 0.12);
+      --danger: #f87171;
+      --danger-dim: rgba(248, 113, 113, 0.12);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 42px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-gold: 0 10px 28px -10px rgba(212, 175, 55, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient luxury radial gold glow in the background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, 140vw);
+      height: 440px;
+      background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.04) 42%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: 0;
+      right: -100px;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(240, 215, 140, 0.045) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .en {
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Main responsive container */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 0 18px calc(112px + env(safe-area-inset-bottom));
+    }
+
+    /* Sticky glass top bar */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 -18px 18px;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+      background: rgba(7, 8, 10, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .wordmark-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wordmark {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 2.6px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .wordmark span {
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .tagline {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--muted-dim);
+      letter-spacing: 2.1px;
+    }
+
+    .profile {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-line-strong);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.16), rgba(22, 25, 32, 0.92));
+      color: var(--gold2);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .profile:hover {
+      border-color: var(--gold2);
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.28);
+    }
+
+    .profile:active {
+      transform: scale(0.94);
+    }
+
+    /* Page transitions */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: pageIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Welcome / Onboarding Screen */
+    .welcome {
+      min-height: calc(100vh - 180px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      padding: 12px 0 32px;
+    }
+
+    .welcome-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(22, 25, 32, 0.92), rgba(11, 13, 17, 0.96));
+      border: 1px solid var(--gold-line);
+      border-radius: 28px;
+      padding: 36px 24px 28px;
+      box-shadow: var(--shadow-card), 0 0 60px -28px rgba(212, 175, 55, 0.32);
+    }
+
+    .welcome-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240, 215, 140, 0.65), transparent);
+    }
+
+    .welcome-orb {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      margin: 0 auto 22px;
+      background: radial-gradient(circle at 32% 28%, #fff4cf, var(--gold2) 28%, var(--gold) 56%, #3f3112 92%);
+      box-shadow: 0 0 34px rgba(212, 175, 55, 0.42), inset 0 -6px 14px rgba(0, 0, 0, 0.4);
+      animation: floatOrb 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 30px rgba(212, 175, 55, 0.35); }
+      50% { transform: translateY(-5px) scale(1.03); box-shadow: 0 0 46px rgba(212, 175, 55, 0.52); }
+    }
+
+    .welcome-mark {
+      text-align: center;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3.5px;
+      color: var(--muted);
+    }
+
+    .welcome-mark span {
+      color: var(--gold2);
+    }
+
+    .welcome h1 {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 800;
+      margin: 14px 0 8px;
+      letter-spacing: -0.3px;
+      background: linear-gradient(180deg, #fffdf6 0%, #cfc9bb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .welcome p {
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 28px;
+      line-height: 1.7;
+    }
+
+    /* Typography helpers */
+    .greeting-wrap {
+      padding: 6px 2px 4px;
+    }
+
+    .hello {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin: 0 0 4px;
+      line-height: 1.25;
+      background: linear-gradient(180deg, #ffffff 0%, #d8d3c8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .date {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    /* Hero Overview Card */
+    .overview {
+      position: relative;
+      overflow: hidden;
+      margin-top: 20px;
+      padding: 22px 20px 18px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gold-line);
+      background: linear-gradient(145deg, rgba(28, 26, 21, 0.92) 0%, rgba(15, 17, 21, 0.95) 60%, rgba(12, 14, 18, 0.98) 100%);
+      box-shadow: var(--shadow-card), 0 18px 46px -26px rgba(212, 175, 55, 0.35);
+    }
+
+    .overview::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240, 215, 140, 0.58), transparent);
+    }
+
+    .overview::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.16), transparent 68%);
+      pointer-events: none;
+    }
+
+    .overview-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .over-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold2);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .count {
+      font-size: 30px;
+      font-weight: 800;
+      margin-top: 10px;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    /* Animated SVG Circular Progress Ring */
+    .ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      width: 78px;
+      height: 78px;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 5.5;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#goldRingGrad);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-dasharray: 201.06;
+      stroke-dashoffset: 201.06;
+      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.45));
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      position: relative;
+      z-index: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      margin-top: 18px;
+      overflow: hidden;
+    }
+
+    .progress > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .over-foot {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .over-foot span:last-child {
+      color: var(--gold2);
+      font-weight: 600;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 28px 2px 12px;
+    }
+
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .quiet-link {
+      border: 1px solid var(--gold-line);
+      background: rgba(212, 175, 55, 0.07);
+      color: var(--gold2);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .quiet-link:hover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: var(--gold-line-strong);
+    }
+
+    .quiet-link:active {
+      transform: scale(0.95);
+    }
+
+    .count-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Task List & Rows */
+    .task-list {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 6px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+      transition: opacity 0.2s ease;
+    }
+
+    .task:last-child {
+      border-bottom: 0;
+    }
+
+    .tick {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.04);
+      color: #141108;
+      flex: none;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tick:hover {
+      border-color: var(--gold2);
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .tick.done {
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+      animation: popCheck 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popCheck {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .taskbody {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .taskname {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .taskmeta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .pill-gold {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: rgba(212, 175, 55, 0.24);
+      color: var(--gold2);
+    }
+
+    .pill-green {
+      background: var(--green-dim);
+      border-color: rgba(74, 222, 128, 0.28);
+      color: var(--green);
+    }
+
+    /* 2-Column Bento Tool Grid */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .tool {
+      position: relative;
+      overflow: hidden;
+      text-align: right;
+      background: linear-gradient(155deg, rgba(22, 25, 32, 0.9), rgba(13, 15, 19, 0.94));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px 15px;
+      min-height: 112px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .tool::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      opacity: 0.6;
+    }
+
+    .tool:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-line-strong);
+      box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.9), 0 0 22px -10px rgba(212, 175, 55, 0.35);
+    }
+
+    .tool:active {
+      transform: scale(0.97);
+    }
+
+    .toolicon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.05));
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      color: var(--gold2);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px -6px rgba(212, 175, 55, 0.32);
+    }
+
+    .toolicon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .tool strong {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: block;
+      color: var(--text);
+    }
+
+    .tool small {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 3px;
+    }
+
+    /* NINO AI Assistant Card */
+    .nino-card {
+      position: relative;
+      overflow: hidden;
+      margin-top: 22px;
+      padding: 20px 18px 18px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gold-line-strong);
+      background: linear-gradient(145deg, #1b1710 0%, #111318 58%, #0c0e12 100%);
+      box-shadow: var(--shadow-card), 0 0 38px -18px rgba(212, 175, 55, 0.38);
+    }
+
+    .nino-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240, 215, 140, 0.72), transparent);
+    }
+
+    .nino-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .orb {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex: none;
+      border-radius: 50%;
+      background: radial-gradient(circle at 33% 28%, #fff3ca 0%, var(--gold2) 28%, var(--gold) 56%, #3f3012 90%);
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.45);
+      animation: ninoPulse 3s ease-in-out infinite;
+    }
+
+    .orb::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      animation: ninoRing 3s ease-out infinite;
+    }
+
+    .nino-card.listening .orb {
+      animation: ninoPulseFast 1.2s ease-in-out infinite;
+    }
+
+    .nino-card.listening .orb::after {
+      border-color: rgba(240, 215, 140, 0.75);
+      animation: ninoRingFast 1.2s ease-out infinite;
+    }
+
+    @keyframes ninoPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(212, 175, 55, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 0 32px rgba(212, 175, 55, 0.58); }
+    }
+
+    @keyframes ninoPulseFast {
+      0%, 100% { transform: scale(0.98); box-shadow: 0 0 26px rgba(212, 175, 55, 0.55); }
+      50% { transform: scale(1.1); box-shadow: 0 0 46px rgba(240, 215, 140, 0.85); }
+    }
+
+    @keyframes ninoRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    @keyframes ninoRingFast {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.62); opacity: 0; }
+    }
+
+    .nino-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--text);
+    }
+
+    .nino-name .en {
+      letter-spacing: 1.5px;
+    }
+
+    .nino-state {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nino-card.listening .nino-state {
+      color: var(--gold2);
+    }
+
+    .nino-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .nino-actions button {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    /* Sub-pages */
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-elevated);
+      color: var(--gold2);
+      padding: 7px 14px;
+      margin: 4px 0 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .back:hover {
+      border-color: var(--gold-line-strong);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .back:active {
+      transform: scale(0.95);
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 18px;
+      line-height: 1.6;
+    }
+
+    /* Panels & Form Controls */
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      margin: 12px 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .field {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #c3c7d0;
+      margin: 12px 0 6px;
+    }
+
+    .field:first-child {
+      margin-top: 0;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--surface-inset);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0 0 4px;
+      font-size: 13.5px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--muted-dim);
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: #0d1016;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 12px center;
+      padding-left: 36px;
+    }
+
+    /* Buttons */
+    .primary {
+      width: 100%;
+      background: linear-gradient(135deg, #f3dc97 0%, #d4af37 60%, #bd9522 100%);
+      color: #171206;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-top: 12px;
+      box-shadow: var(--shadow-gold), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.15s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 14px 30px -10px rgba(212, 175, 55, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .primary:active {
+      transform: scale(0.98);
+    }
+
+    .secondary {
+      background: var(--surface-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .secondary:hover {
+      background: #1e222b;
+      border-color: var(--gold-line);
+    }
+
+    .secondary:active {
+      transform: scale(0.97);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .row > * {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* List Items */
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .item:last-child {
+      border-bottom: 0;
+    }
+
+    .item small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .delete {
+      border: 1px solid rgba(248, 113, 113, 0.22);
+      background: var(--danger-dim);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9px;
+      flex: none;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .delete:hover {
+      background: rgba(248, 113, 113, 0.22);
+    }
+
+    .delete:active {
+      transform: scale(0.94);
+    }
+
+    .habit-done {
+      background: var(--green-dim) !important;
+      border-color: rgba(74, 222, 128, 0.35) !important;
+      color: var(--green) !important;
+    }
+
+    /* Empty states */
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 24px 10px;
+      line-height: 1.6;
+    }
+
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--muted-dim);
+    }
+
+    .empty-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--muted-dim);
+      line-height: 1.75;
+      margin: 12px 2px 0;
+    }
+
+    /* QR Box */
+    .qrbox {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 150px;
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--surface-inset);
+      border: 1px dashed var(--gold-line);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Decision Maker Result */
+    .result {
+      min-height: 20px;
+      margin-top: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold2);
+      text-align: center;
+    }
+
+    .result:not(:empty) {
+      padding: 20px 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.14), rgba(15, 17, 21, 0.92));
+      border: 1px solid var(--gold-line-strong);
+      box-shadow: 0 0 32px -10px rgba(212, 175, 55, 0.45);
+      animation: revealResult 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes revealResult {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Floating Glass Bottom Navigation Dock */
+    .bottom {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(524px, calc(100% - 28px));
+      z-index: 30;
+      background: rgba(15, 17, 21, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 26px;
+      padding: 7px 8px;
+      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav button {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 18px;
+      transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav button svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav button:active {
+      transform: scale(0.93);
+    }
+
+    .nav button.active {
+      color: var(--gold2);
+      background: rgba(212, 175, 55, 0.11);
+    }
+
+    .nav button.active::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 14px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+    }
+
+    /* Floating Pill Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(26, 24, 18, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--gold-line-strong);
+      border-radius: 999px;
+      padding: 10px 18px;
+      color: var(--gold2);
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 40;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 22px -8px rgba(212, 175, 55, 0.45);
+      animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @media (max-width: 360px) {
+      .shell { padding-inline: 14px; }
+      .top { margin-inline: -14px; padding-inline: 14px; }
+      .count { font-size: 25px; }
+      .ring-wrap, .ring-svg { width: 68px; height: 68px; }
+      .tool { padding: 14px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sticky Glass Top Header -->
+    <header class="top">
+      <div class="brand">
+        <div class="wordmark-row">
+          <div class="wordmark">LIFE <span>OS</span></div>
+          <span class="status-dot" aria-hidden="true"></span>
+        </div>
+        <div class="tagline">YOUR LIFE. YOUR SYSTEM.</div>
+      </div>
+      <button type="button" class="profile" id="profileInitial" onclick="show('profile')" aria-label="حسابي">LO</button>
+    </header>
+
+    <!-- Welcome Onboarding Screen -->
+    <section id="welcome" class="welcome">
+      <div class="welcome-card">
+        <div class="welcome-orb" aria-hidden="true"></div>
+        <div class="welcome-mark">LIFE <span>OS</span></div>
+        <h1>نبدأ باسمك؟</h1>
+        <p>مساحتك الهادئة والذكية لتنظيم يومك، أهدافك، وحياتك في نظام واحد.</p>
+        <label class="field" for="nameInput">اسمك</label>
+        <input id="nameInput" placeholder="اكتب اسمك هنا" autocomplete="given-name">
+        <button class="primary" onclick="saveName()">ابدأ رحلتك</button>
+      </div>
+    </section>
+
+    <!-- Home Dashboard -->
+    <main id="home" class="page">
+      <div class="greeting-wrap">
+        <div class="hello" id="greeting">أهلاً بيك</div>
+        <div class="date" id="today"></div>
+      </div>
+
+      <!-- Hero Overview Card with Animated SVG Progress Ring -->
+      <div class="overview">
+        <div class="overview-head">
+          <div>
+            <div class="over-label">إنجازات اليوم</div>
+            <div class="count" id="doneCount">0 من 0</div>
+          </div>
+          <div class="ring-wrap" id="ring">
+            <svg class="ring-svg" viewBox="0 0 76 76" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f0d78c"/>
+                  <stop offset="100%" stop-color="#d4af37"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="38" cy="38" r="32"></circle>
+              <circle class="ring-progress" id="ringCircle" cx="38" cy="38" r="32"></circle>
+            </svg>
+            <div class="ring-label"><span id="percent">0%</span></div>
+          </div>
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="over-foot">
+          <span>خطوة واحدة كل مرة</span>
+          <span id="remaining">ابدأ أول مهمة</span>
+        </div>
+      </div>
+
+      <!-- Top Tasks Section -->
+      <div class="section-head">
+        <h2>أهم مهامك</h2>
+        <button class="quiet-link" onclick="show('tasks')">عرض الكل</button>
+      </div>
+      <div class="task-list" id="homeTasks"></div>
+
+      <!-- Bento Tool Grid -->
+      <div class="section-head">
+        <h2>مساحتك</h2>
+        <span class="count-badge">8 أدوات</span>
+      </div>
+      <div class="tool-grid">
+        <button class="tool" onclick="show('study')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <div><strong>Study Mate</strong><small>المذاكرة والدراسة</small></div>
+        </button>
+
+        <button class="tool" onclick="show('outfit')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+          </span>
+          <div><strong>Outfit AI</strong><small>خزانة وتنسيق الملابس</small></div>
+        </button>
+
+        <button class="tool" onclick="show('fit')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </span>
+          <div><strong>FitTrack</strong><small>التمارين والتقدم</small></div>
+        </button>
+
+        <button class="tool" onclick="show('routine')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <div><strong>Routine</strong><small>العادات اليومية</small></div>
+        </button>
+
+        <button class="tool" onclick="show('qr')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h1"/></svg>
+          </span>
+          <div><strong>Quick QR</strong><small>إنشاء رمز QR</small></div>
+        </button>
+
+        <button class="tool" onclick="show('vault')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <div><strong>My Vault</strong><small>ملاحظاتك الخاصة</small></div>
+        </button>
+
+        <button class="tool" onclick="show('reminders')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </span>
+          <div><strong>Smart Reminder</strong><small>المواعيد والتنبيهات</small></div>
+        </button>
+
+        <button class="tool" onclick="show('decision')">
+          <span class="toolicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          </span>
+          <div><strong>Decision Maker</strong><small>اختيار بين البدائل</small></div>
+        </button>
+      </div>
+
+      <!-- NINO AI Assistant Card -->
+      <div class="nino-card" id="ninoCard">
+        <div class="nino-head">
+          <div class="orb" aria-hidden="true"></div>
+          <div>
+            <div class="nino-name"><span class="en">NINO</span> <span style="color:var(--gold)">/</span> نينو</div>
+            <div class="nino-state" id="ninoStatus">مساعدك الشخصي · الاستماع متوقف</div>
+          </div>
+        </div>
+        <div class="nino-actions">
+          <button class="primary" onclick="startNino()">تشغيل الاستماع</button>
+          <button class="secondary" onclick="stopNino()">إيقاف</button>
+        </div>
+        <p class="note">قل «هاي نينو» بعد تشغيل الاستماع. النموذج الحالي يختبر التنشيط وفتح التطبيق؛ المحادثة الذكية تحتاج ربط خدمة AI.</p>
+      </div>
+    </main>
+
+    <!-- Study Mate Page -->
+    <section id="study" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">Study Mate</h1>
+      <p class="page-sub">رتّب مذاكرتك بهدوء ووضوح.</p>
+      <div class="panel">
+        <label class="field" for="studyName">المادة أو المهمة</label>
+        <input id="studyName" placeholder="مثلاً: مراجعة رياضيات">
+        <label class="field" for="studyDate">الموعد</label>
+        <input id="studyDate" type="datetime-local">
+        <button class="primary" onclick="addTask('study')">إضافة للمذاكرة</button>
+      </div>
+      <div class="panel" id="studyList"></div>
+    </section>
+
+    <!-- Outfit AI Page -->
+    <section id="outfit" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">Outfit AI</h1>
+      <p class="page-sub">خزانتك الرقمية، مرتبة وبسيطة.</p>
+      <div class="panel">
+        <label class="field" for="clothName">اسم القطعة</label>
+        <input id="clothName" placeholder="مثلاً: قميص أسود">
+        <label class="field" for="clothType">التصنيف</label>
+        <select id="clothType">
+          <option>تيشيرت / قميص</option>
+          <option>بنطلون</option>
+          <option>جاكيت</option>
+          <option>حذاء</option>
+          <option>إكسسوار</option>
+        </select>
+        <button class="primary" onclick="addCloth()">إضافة للخزانة</button>
+      </div>
+      <div class="panel" id="wardrobe"></div>
+      <p class="note">تنسيق الملابس بالذكاء الاصطناعي يحتاج إضافة محرك AI في مرحلة لاحقة.</p>
+    </section>
+
+    <!-- FitTrack Page -->
+    <section id="fit" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">FitTrack</h1>
+      <p class="page-sub">سجّل تمرينك وتابع تقدمك باستمرار.</p>
+      <div class="panel">
+        <label class="field" for="exercise">التمرين</label>
+        <input id="exercise" placeholder="مثلاً: ضغط">
+        <div class="row">
+          <div>
+            <label class="field" for="sets">المجموعات</label>
+            <input id="sets" type="number" min="1" placeholder="3">
+          </div>
+          <div>
+            <label class="field" for="reps">التكرارات</label>
+            <input id="reps" type="number" min="1" placeholder="12">
+          </div>
+        </div>
+        <button class="primary" onclick="addWorkout()">تسجيل التمرين</button>
+      </div>
+      <div class="panel" id="workouts"></div>
+    </section>
+
+    <!-- Routine Page -->
+    <section id="routine" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">Routine</h1>
+      <p class="page-sub">عادات بسيطة، واستمرارية أفضل.</p>
+      <div class="panel">
+        <label class="field" for="habitName">عادة جديدة</label>
+        <input id="habitName" placeholder="مثلاً: قراءة 10 دقائق">
+        <button class="primary" onclick="addHabit()">إضافة عادة</button>
+      </div>
+      <div class="panel" id="habits"></div>
+    </section>
+
+    <!-- Quick QR Page -->
+    <section id="qr" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">Quick QR</h1>
+      <p class="page-sub">حوّل النص أو الرابط إلى رمز QR فوري.</p>
+      <div class="panel">
+        <label class="field" for="qrText">النص أو الرابط</label>
+        <textarea id="qrText" rows="3" placeholder="اكتب أو الصق هنا"></textarea>
+        <button class="primary" onclick="makeQR()">إنشاء QR</button>
+        <div class="qrbox" id="qrResult">سيظهر الرمز هنا</div>
+        <p class="note">إنشاء الرمز يحتاج اتصال إنترنت.</p>
+      </div>
+    </section>
+
+    <!-- My Vault Page -->
+    <section id="vault" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">My Vault</h1>
+      <p class="page-sub">احتفظ بملاحظاتك وأفكارك في مكان واحد.</p>
+      <div class="panel">
+        <label class="field" for="vaultTitle">العنوان</label>
+        <input id="vaultTitle" placeholder="عنوان الملاحظة">
+        <label class="field" for="vaultBody">المحتوى</label>
+        <textarea id="vaultBody" rows="4" placeholder="اكتب ملاحظتك"></textarea>
+        <button class="primary" onclick="addVault()">حفظ الملاحظة</button>
+      </div>
+      <div class="panel" id="vaultList"></div>
+      <p class="note">هذه النسخة تحفظ الملاحظات محليًا دون تشفير؛ لا تحفظ كلمات مرور أو بيانات حساسة.</p>
+    </section>
+
+    <!-- Smart Reminder Page -->
+    <section id="reminders" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">Smart Reminder</h1>
+      <p class="page-sub">مواعيدك وتنبيهاتك في مكان واضح.</p>
+      <div class="panel">
+        <label class="field" for="remName">عنوان التذكير</label>
+        <input id="remName" placeholder="مثلاً: موعد المذاكرة">
+        <label class="field" for="remDate">التاريخ والوقت</label>
+        <input id="remDate" type="datetime-local">
+        <button class="primary" onclick="addReminder()">حفظ التذكير</button>
+        <div class="row" style="margin-top:10px">
+          <button class="secondary" onclick="enableNotifications()">تفعيل الإشعارات</button>
+          <button class="secondary" onclick="testNotification()">تجربة إشعار</button>
+        </div>
+        <p class="note">إشعارات الويب التجريبية قد لا تعمل بعد إغلاق التطبيق. نحتاج جدولة Android أصلية لضمان التنبيه في الخلفية.</p>
+      </div>
+      <div class="panel" id="reminderList"></div>
+    </section>
+
+    <!-- Decision Maker Page -->
+    <section id="decision" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title en">Decision Maker</h1>
+      <p class="page-sub">لما تحتار، خلّي الاختيار أبسط.</p>
+      <div class="panel">
+        <label class="field" for="choices">اكتب كل اختيار في سطر</label>
+        <textarea id="choices" rows="5" placeholder="أذاكر&#10;أتمرن&#10;أرتاح"></textarea>
+        <button class="primary" onclick="decide()">اختارلي</button>
+        <div class="result" id="decisionResult"></div>
+      </div>
+    </section>
+
+    <!-- All Tasks Page -->
+    <section id="tasks" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title">كل المهام</h1>
+      <p class="page-sub">نظرة واحدة على كل اللي وراك.</p>
+      <div class="panel" id="allTasks"></div>
+    </section>
+
+    <!-- Profile Page -->
+    <section id="profile" class="page">
+      <button class="back" onclick="show('home')">→ الرئيسية</button>
+      <h1 class="page-title">حسابي</h1>
+      <p class="page-sub">إعدادات تجربتك في LIFE OS.</p>
+      <div class="panel">
+        <label class="field" for="editName">اسمك</label>
+        <input id="editName">
+        <button class="primary" onclick="updateName()">حفظ الاسم</button>
+      </div>
+      <div class="panel">
+        <div class="item">
+          <span>إصدار التطبيق</span>
+          <span class="pill pill-gold en">1.1 · NINO Preview</span>
+        </div>
+        <div class="item">
+          <span>البيانات</span>
+          <span class="pill pill-green">محفوظة على الجهاز</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Glass Bottom Navigation Dock -->
+  <nav class="bottom" aria-label="التنقل الرئيسي">
+    <div class="nav">
+      <button class="active" data-id="home" onclick="show('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        الرئيسية
+      </button>
+      <button data-id="tasks" onclick="show('tasks')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        المهام
+      </button>
+      <button data-id="reminders" onclick="show('reminders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        التذكيرات
+      </button>
+      <button data-id="profile" onclick="show('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        حسابي
+      </button>
+    </div>
+  </nav>
+
+  <!-- Floating Pill Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 32; // 201.06
+
+    // Load persisted state with exact original keys
+    let db = JSON.parse(localStorage.getItem('lifeos_db') || '{"tasks":[],"clothes":[],"workouts":[],"habits":[],"vault":[],"reminders":[]}');
+    let user = localStorage.getItem('lifeos_name') || '';
+
+    function persist() {
+      localStorage.setItem('lifeos_db', JSON.stringify(db));
+      render();
+    }
+
+    function msg(s) {
+      const t = $('toast');
+      t.textContent = s;
+      t.style.display = 'none';
+      void t.offsetWidth; // restart animation
+      t.style.display = 'block';
+      clearTimeout(window._toast);
+      window._toast = setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+    }
+
+    function datefmt(v) {
+      return v ? new Date(v).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : 'من غير موعد';
+    }
+
+    function emptyState(text) {
+      return `<div class="empty">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+        </div>
+        <span>${text}</span>
+      </div>`;
+    }
+
+    function init() {
+      if (user) {
+        $('welcome').classList.add('hidden');
+        $('home').classList.add('active');
+        updateGreeting();
+      } else {
+        $('welcome').classList.remove('hidden');
+      }
+    }
+
+    function saveName() {
+      let n = $('nameInput').value.trim();
+      if (!n) return msg('اكتب اسمك الأول');
+      user = n;
+      localStorage.setItem('lifeos_name', n);
+      $('welcome').classList.add('hidden');
+      updateGreeting();
+      show('home');
+    }
+
+    function updateGreeting() {
+      $('greeting').textContent = 'أهلاً يا ' + user;
+      $('profileInitial').textContent = (user.trim()[0] || 'L').toUpperCase();
+      $('today').textContent = new Date().toLocaleDateString('ar-EG', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      $('editName').value = user;
+    }
+
+    function show(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      $(id).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function taskMarkup(t) {
+      return `<div class="task">
+        <button class="tick ${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})" aria-label="تبديل حالة المهمة">${t.done ? '✓' : ''}</button>
+        <div class="taskbody">
+          <div class="taskname" style="${t.done ? 'text-decoration:line-through;color:#6c727e' : ''}">${esc(t.name)}</div>
+          <div class="taskmeta">
+            <span class="pill pill-gold">${t.kind === 'study' ? 'مذاكرة' : 'تذكير'}</span>
+            <span>${t.when ? datefmt(t.when) : 'بدون موعد'}</span>
+          </div>
+        </div>
+        <button class="delete" onclick="removeItem('tasks',${t.id})">حذف</button>
+      </div>`;
+    }
+
+    function render() {
+      let tasks = db.tasks || [];
+      let done = tasks.filter(t => t.done).length;
+      let pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+
+      $('doneCount').textContent = done + ' من ' + tasks.length;
+      $('percent').textContent = pct + '%';
+
+      // Animate SVG circular progress ring
+      const offset = RING_CIRCUMFERENCE - (pct / 100) * RING_CIRCUMFERENCE;
+      const circle = $('ringCircle');
+      if (circle) {
+        circle.style.strokeDasharray = RING_CIRCUMFERENCE;
+        circle.style.strokeDashoffset = offset;
+      }
+
+      $('bar').style.width = pct + '%';
+      $('remaining').textContent = tasks.length ? `متبقي ${tasks.length - done}` : 'ابدأ أول مهمة';
+
+      let sorted = [...tasks].sort((a, b) => (a.done - b.done) || ((a.when || '').localeCompare(b.when || '')));
+
+      $('homeTasks').innerHTML = sorted.length
+        ? sorted.slice(0, 3).map(taskMarkup).join('')
+        : emptyState('مفيش مهام لسه. يومك يبدأ بخطوة بسيطة.');
+
+      $('studyList').innerHTML = listTasks('study');
+
+      $('allTasks').innerHTML = sorted.length
+        ? sorted.map(taskMarkup).join('')
+        : emptyState('قائمة المهام فاضية حاليًا.');
+
+      $('wardrobe').innerHTML = listSimple(
+        db.clothes,
+        x => `${esc(x.name)}<small>${esc(x.type)}</small>`,
+        'clothes'
+      );
+
+      $('workouts').innerHTML = listSimple(
+        db.workouts,
+        x => `${esc(x.name)}<small>${esc(x.sets || '—')} مجموعات · ${esc(x.reps || '—')} تكرارات · ${esc(x.date)}</small>`,
+        'workouts'
+      );
+
+      $('habits').innerHTML = (db.habits || []).map(x => `
+        <div class="item">
+          <span>${esc(x.name)}</span>
+          <button class="secondary ${x.done ? 'habit-done' : ''}" onclick="toggleHabit(${x.id})">${x.done ? 'تم اليوم ✓' : 'علّمها تمت'}</button>
+        </div>
+      `).join('') || emptyState('لسه مفيش عادات مضافة.');
+
+      $('vaultList').innerHTML = (db.vault || []).map(x => `
+        <div class="item">
+          <span>${esc(x.title)}<small>${esc(x.body)}</small></span>
+          <button class="delete" onclick="removeItem('vault',${x.id})">حذف</button>
+        </div>
+      `).join('') || emptyState('مفيش ملاحظات محفوظة.');
+
+      $('reminderList').innerHTML = (db.reminders || [])
+        .sort((a, b) => a.when.localeCompare(b.when))
+        .map(x => `
+          <div class="item">
+            <span>${esc(x.name)}<small>${datefmt(x.when)}</small></span>
+            <button class="delete" onclick="removeItem('reminders',${x.id})">حذف</button>
+          </div>
+        `).join('') || emptyState('مفيش تذكيرات قادمة.');
+    }
+
+    function listTasks(kind) {
+      let a = db.tasks.filter(t => t.kind === kind);
+      return a.length ? a.map(taskMarkup).join('') : emptyState('مفيش مهام مذاكرة مضافة.');
+    }
+
+    function listSimple(a, fn, key) {
+      return a.length
+        ? a.map(x => `<div class="item"><span>${fn(x)}</span><button class="delete" onclick="removeItem('${key}',${x.id})">حذف</button></div>`).join('')
+        : emptyState('لسه مفيش عناصر مضافة.');
+    }
+
+    function addTask(kind) {
+      let name = $('studyName').value.trim();
+      if (!name) return msg('اكتب اسم المهمة');
+      db.tasks.push({ id: Date.now(), name, when: $('studyDate').value, kind, done: false });
+      $('studyName').value = '';
+      $('studyDate').value = '';
+      persist();
+      msg('اتضافت المهمة');
+    }
+
+    function toggleTask(id) {
+      let t = db.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      persist();
+    }
+
+    function removeItem(k, id) {
+      db[k] = db[k].filter(x => x.id !== id);
+      persist();
+    }
+
+    function addCloth() {
+      let name = $('clothName').value.trim();
+      if (!name) return msg('اكتب اسم القطعة');
+      db.clothes.push({ id: Date.now(), name, type: $('clothType').value });
+      $('clothName').value = '';
+      persist();
+      msg('اتضافت للخزانة');
+    }
+
+    function addWorkout() {
+      let name = $('exercise').value.trim();
+      if (!name) return msg('اكتب اسم التمرين');
+      db.workouts.push({
+        id: Date.now(),
+        name,
+        sets: $('sets').value,
+        reps: $('reps').value,
+        date: new Date().toLocaleDateString('ar-EG')
+      });
+      $('exercise').value = '';
+      $('sets').value = '';
+      $('reps').value = '';
+      persist();
+      msg('تم تسجيل التمرين');
+    }
+
+    function addHabit() {
+      let name = $('habitName').value.trim();
+      if (!name) return msg('اكتب العادة');
+      db.habits.push({ id: Date.now(), name, done: false });
+      $('habitName').value = '';
+      persist();
+      msg('اتضافت العادة');
+    }
+
+    function toggleHabit(id) {
+      let h = db.habits.find(x => x.id === id);
+      if (h) h.done = !h.done;
+      persist();
+    }
+
+    function addVault() {
+      let title = $('vaultTitle').value.trim();
+      let body = $('vaultBody').value.trim();
+      if (!title || !body) return msg('اكتب العنوان والمحتوى');
+      db.vault.push({ id: Date.now(), title, body });
+      $('vaultTitle').value = '';
+      $('vaultBody').value = '';
+      persist();
+      msg('اتحفظت الملاحظة');
+    }
+
+    function addReminder() {
+      let name = $('remName').value.trim();
+      let when = $('remDate').value;
+      if (!name || !when) return msg('اكتب العنوان والموعد');
+      if (new Date(when) <= new Date()) return msg('اختار موعد في المستقبل');
+      db.reminders.push({ id: Date.now(), name, when });
+      $('remName').value = '';
+      $('remDate').value = '';
+      persist();
+      msg('اتحفظ التذكير');
+    }
+
+    function enableNotifications() {
+      if (!('Notification' in window)) return msg('استخدم نسخة Android لتفعيل الإشعارات');
+      Notification.requestPermission().then(p => msg(p === 'granted' ? 'تم السماح بالإشعارات' : 'الإذن لم يُمنح'));
+    }
+
+    function testNotification() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return msg('فعّل الإشعارات الأول');
+      new Notification('LIFE OS · تذكير', { body: 'ده إشعار تجريبي من LIFE OS' });
+    }
+
+    function makeQR() {
+      let v = $('qrText').value.trim();
+      if (!v) return msg('اكتب نص أو رابط');
+      $('qrResult').innerHTML = `
+        <div class="qr-frame">
+          <img alt="QR" width="190" height="190" style="display:block;border-radius:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(v)}">
+        </div>
+        <div class="note" style="margin-top:4px">يتطلب اتصال إنترنت</div>`;
+    }
+
+    function decide() {
+      let a = $('choices').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const res = $('decisionResult');
+      res.style.animation = 'none';
+      void res.offsetWidth;
+      res.style.animation = '';
+      res.textContent = a.length ? a[Math.floor(Math.random() * a.length)] : 'اكتب اختيارين على الأقل';
+    }
+
+    function updateName() {
+      let n = $('editName').value.trim();
+      if (!n) return msg('اكتب اسمك');
+      user = n;
+      localStorage.setItem('lifeos_name', n);
+      updateGreeting();
+      msg('اتحفظ اسمك');
+    }
+
+    function startNino() {
+      if (window.NinoNative) {
+        try {
+          NinoNative.startWakeWord();
+          $('ninoStatus').textContent = 'نينو مستعد لسماع «هاي نينو»';
+          $('ninoCard').classList.add('listening');
+          msg('بدأ تشغيل نينو');
+        } catch (e) {
+          msg('تعذر تشغيل الميكروفون');
+        }
+      } else {
+        msg('شغّل نسخة Android واسمح بالميكروفون');
+      }
+    }
+
+    function stopNino() {
+      if (window.NinoNative) NinoNative.stopWakeWord();
+      $('ninoStatus').textContent = 'الاستماع متوقف';
+      $('ninoCard').classList.remove('listening');
+      msg('تم إيقاف الاستماع');
+    }
+
+    window.onNinoWake = function () {
+      if (window.NinoNative && window.NinoNative.speak) {
+        window.NinoNative.speak('معاك يا ' + (user || 'صاحبي') + '، قولّي محتاج إيه');
+      }
+      $('ninoStatus').textContent = 'نينو سمعك — قولّي محتاج إيه';
+      $('ninoCard').classList.add('listening');
+      show('home');
+    };
+
+    init();
+    render();
+  </script>
+</body>
+</html>
